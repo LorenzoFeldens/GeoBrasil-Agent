@@ -1,5 +1,7 @@
 # GeoBrasil Agent
 
+[![CI](https://github.com/LorenzoFeldens/GeoBrasil-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/LorenzoFeldens/GeoBrasil-Agent/actions/workflows/ci.yml) [![Live APIs](https://github.com/LorenzoFeldens/GeoBrasil-Agent/actions/workflows/live-apis.yml/badge.svg)](https://github.com/LorenzoFeldens/GeoBrasil-Agent/actions/workflows/live-apis.yml)
+
 Agente de IA em **.NET 8** que responde perguntas sobre qualquer lugar do Brasil a partir de um **CEP** ou do nome de uma cidade: quem mora lá, como estão a economia e a renda, o que existe por perto, quanto dinheiro federal chega ao município e como ele se compara com os vizinhos. Também desenha **gráficos** e **mapas** direto no chat.
 
 Foi construído com o **[Microsoft Agent Framework](https://github.com/microsoft/agent-framework)** (`Microsoft.Agents.AI`). Cada API pública vira uma **ferramenta** (*tool*), e o modelo decide quais chamar e em que ordem:
@@ -144,14 +146,18 @@ dotnet run --project src/GeoBrasil.Cli -- --check 01310-100
 ## Testes
 
 ```powershell
-dotnet test
+dotnet test --filter "Category!=Live"   # testes offline, sem chaves (os mesmos do CI)
+dotnet test --filter "Category=Live"    # chamam ViaCEP, BrasilAPI e IBGE de verdade
 ```
+
+O **CI** roda os testes offline a cada push e pull request. Os testes **Live** rodam uma vez por dia no GitHub Actions e avisam se uma API pública mudou de formato.
 
 - **Clientes de API** com HTTP simulado: normalização de CEP, fallback ViaCEP → BrasilAPI → Google, códigos IBGE de 6 e 7 dígitos, valores em formato brasileiro (`1.234,56`), mês mais recente com dados no Portal, erros legíveis do Google e do Portal.
 - **Agente:** o loop real do Agent Framework roda com um modelo roteirizado no lugar do LLM, para verificar os schemas das ferramentas, a execução das chamadas e o retorno dos resultados.
 - **Claude:** o adaptador oficial do SDK da Anthropic é testado contra uma API simulada, conferindo as ferramentas, as instruções e o *fallback* no corpo da requisição.
 - **Chat web:** o *streamer* emite os eventos `tool`, `chart`, `map` e `text` na ordem certa e grava a transcrição usada para redesenhar a conversa.
 - **Gráficos e mapas:** validação de tipos, séries, fatias e marcadores.
+- **APIs reais (Live):** um CEP conhecido no ViaCEP/BrasilAPI e o perfil e os indicadores de Santa Maria no IBGE.
 
 ## Estrutura
 

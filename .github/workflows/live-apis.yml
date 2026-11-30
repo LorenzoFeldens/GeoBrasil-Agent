@@ -1,0 +1,24 @@
+name: Live APIs
+
+# Checks once a day that the free public APIs (ViaCEP, BrasilAPI, IBGE) still answer in the format the
+# clients expect. Kept apart from CI so an outage on their side never fails a pull request.
+on:
+  schedule:
+    - cron: "0 9 * * *" # 06:00 in Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-apis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test the public APIs
+        run: dotnet test --configuration Release --filter "Category=Live"
